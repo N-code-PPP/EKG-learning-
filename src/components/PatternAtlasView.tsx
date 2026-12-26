@@ -39,11 +39,11 @@ interface PatternAtlasViewProps {
 }
 
 const CATEGORIES: { id: 'all' | PatternCategory; label: string }[] = [
-  { id: 'all', label: 'All (16)' },
+  { id: 'all', label: `All (${EKG_PATTERNS.length})` },
   { id: 'ischemia', label: 'Ischemia' },
   { id: 'arrhythmia', label: 'Arrhythmias' },
   { id: 'conduction', label: 'Conduction' },
-  { id: 'emergency', label: 'Metabolic' },
+  { id: 'emergency', label: 'Tox & Metabolic' },
 ];
 
 export const PatternAtlasView: React.FC<PatternAtlasViewProps> = ({

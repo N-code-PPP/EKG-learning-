@@ -467,6 +467,51 @@ export const EcgCanvas: React.FC<EcgCanvasProps> = ({
         ctx.quadraticCurveTo((xJ + xT) / 2, baselineY - pxPerMv * 0.15, xT, baselineY + pxPerMv * 0.44);
         ctx.stroke();
         drawTag((xJ + xT) / 2, baselineY - pxPerMv * 0.98, 'Coved ≥2mm → Inv T', accentCrimson);
+      } else if (kind === 'tca_avr_terminal_r') {
+        if (lead === 'aVR') {
+          const xStart = timeToX(targetBeat.rTime + 0.018);
+          const xPeak = timeToX(targetBeat.rTime + 0.056);
+          const xEnd = timeToX(targetBeat.rTime + 0.105);
+          ctx.fillStyle = isPaper ? 'rgba(220, 38, 38, 0.15)' : 'rgba(251, 113, 133, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(xStart, baselineY);
+          ctx.lineTo(xPeak, baselineY - pxPerMv * 0.50);
+          ctx.lineTo(xEnd, baselineY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = accentCrimson;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          // Baseline tick to visually anchor the >=3mm terminal R' height
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(xStart - 12, baselineY);
+          ctx.lineTo(xEnd + 12, baselineY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          drawTag(xPeak + 14, baselineY - pxPerMv * 0.92, "aVR R' ≥3mm (R/S >0.7)", accentCrimson);
+        } else if (lead === 'I') {
+          const xStart = timeToX(targetBeat.rTime + 0.018);
+          const xNadir = timeToX(targetBeat.rTime + 0.056);
+          const xEnd = timeToX(targetBeat.rTime + 0.105);
+          ctx.fillStyle = isPaper ? 'rgba(3, 105, 161, 0.14)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(xStart, baselineY);
+          ctx.lineTo(xNadir, baselineY + pxPerMv * 0.60);
+          ctx.lineTo(xEnd, baselineY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = accentCyan;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          drawTag(xNadir + 12, baselineY - pxPerMv * 0.85, 'Deep Slurred S (RAD)', accentCyan);
+        } else {
+          const x1 = timeToX(targetBeat.rTime - 0.036);
+          const x2 = timeToX(targetBeat.rTime + 0.105);
+          ctx.fillStyle = accentFill;
+          ctx.fillRect(x1, baselineY - pxPerMv * 0.62, Math.max(22, x2 - x1), pxPerMv * 1.05);
+          drawTag((x1 + x2) / 2, baselineY - pxPerMv * 0.92, 'Wide QRS (145ms)', accentAmber);
+        }
       }
     };
 

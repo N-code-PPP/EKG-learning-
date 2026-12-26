@@ -144,6 +144,7 @@ export function getPatternBeatEvents(patternId: PatternId, durationSec: number):
     wpw: { rr: 0.76, pr: 0.105 },           // 79 bpm, short PR 105ms (<120ms)
     hyperkalemia: { rr: 0.96, pr: 0.22 },   // 62 bpm, prolonged PR
     brugada_type1: { rr: 0.84, pr: 0.16 },  // 71 bpm
+    tca_toxicity: { rr: 0.49, pr: 0.165 },  // 122 bpm anticholinergic sinus tachycardia
   };
 
   const { rr, pr } = rateMap[patternId] ?? { rr: 0.82, pr: 0.16 };
@@ -229,6 +230,11 @@ function evalSingleBeat(
       pCenter = -0.102;
       pSigma = 0.017;
       pAmp = base.p * 1.05;
+    } else if (patternId === 'tca_toxicity') {
+      // Crisp sinus tachycardia P wave clearly visible ahead of the widened QRS
+      pCenter = -0.132;
+      pSigma = 0.017;
+      pAmp = base.p * 1.1;
     }
 
     v += pAmp * gauss(dt, pCenter, pSigma);
@@ -486,6 +492,48 @@ function evalSingleBeat(
         v += base.r * gauss(dt, 0.0, 0.012);
         v += base.s * gauss(dt, 0.024, 0.011);
         v += base.t * asymGauss(dt, 0.23, 0.048, 0.040);
+      }
+      break;
+    }
+
+    case 'tca_toxicity': {
+      // Sodium Channel Blocker / TCA Toxicity:
+      // Wide QRS (~145ms), terminal rightward axis (tall terminal R' >= 3mm & R/S > 0.7 in aVR),
+      // deep slurred terminal S waves in I, aVL, V5-V6, RBBB-like wide terminal R' in V1, prolonged QTc (~510ms).
+      if (lead === 'aVR') {
+        // Initial negative S (-0.22 mV) followed by hallmark tall broad terminal R' (+0.46 mV = 4.6mm, R/S ~2.1)
+        v += -0.22 * gauss(dt, -0.010, 0.014);
+        v += 0.46 * asymGauss(dt, 0.056, 0.022, 0.030);
+        v += -0.22 * asymGauss(dt, 0.235, 0.038, 0.034);
+      } else if (lead === 'I' || lead === 'aVL') {
+        // Terminal right-axis mirror: crisp initial R followed by deep wide slurred terminal S wave
+        const initR = lead === 'I' ? 0.56 : 0.34;
+        const termS = lead === 'I' ? -0.58 : -0.46;
+        v += initR * gauss(dt, -0.010, 0.013);
+        v += termS * asymGauss(dt, 0.056, 0.022, 0.030);
+        v += (lead === 'I' ? 0.22 : 0.14) * asymGauss(dt, 0.235, 0.038, 0.034);
+      } else if (lead === 'V1' || lead === 'V2') {
+        // Wide RBBB-like / Brugada-phenocopy rsR' with slurred terminal R' and discordant T inversion
+        v += 0.18 * gauss(dt, -0.026, 0.010);
+        v += -0.30 * gauss(dt, 0.004, 0.013);
+        v += (lead === 'V1' ? 0.52 : 0.44) * asymGauss(dt, 0.058, 0.022, 0.028);
+        v += (lead === 'V1' ? -0.28 : -0.20) * asymGauss(dt, 0.235, 0.038, 0.034);
+      } else if (lead === 'V5' || lead === 'V6') {
+        // Lateral wide slurred terminal S wave
+        v += (lead === 'V5' ? 0.72 : 0.64) * gauss(dt, -0.010, 0.013);
+        v += -0.48 * asymGauss(dt, 0.056, 0.022, 0.030);
+        v += 0.22 * asymGauss(dt, 0.235, 0.038, 0.034);
+      } else if (lead === 'III' || lead === 'aVF') {
+        // Right-axis positive widened QRS
+        v += (lead === 'III' ? 0.72 : 0.78) * gauss(dt, -0.004, 0.016);
+        v += 0.26 * asymGauss(dt, 0.054, 0.022, 0.028);
+        v += 0.18 * asymGauss(dt, 0.235, 0.038, 0.034);
+      } else {
+        // II, V3, V4: widened QRS with slurred terminal component and prolonged QT
+        v += base.q * gauss(dt, -0.024, 0.010);
+        v += base.r * 0.85 * gauss(dt, -0.004, 0.016);
+        v += (lead === 'II' ? -0.22 : -0.34) * asymGauss(dt, 0.056, 0.022, 0.028);
+        v += base.t * 0.85 * asymGauss(dt, 0.235, 0.038, 0.034);
       }
       break;
     }

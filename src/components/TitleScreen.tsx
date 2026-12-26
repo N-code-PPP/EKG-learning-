@@ -21,7 +21,7 @@ const TRACK_OPTIONS: { id: ShiftTrack; label: string }[] = [
   { id: 'all', label: 'All Cardiology' },
   { id: 'ischemia', label: 'ACS & Ischemia' },
   { id: 'arrhythmia', label: 'Arrhythmias' },
-  { id: 'conduction', label: 'Blocks & Metabolic' },
+  { id: 'conduction', label: 'Blocks, Tox & Metabolic' },
 ];
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -128,7 +128,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <BookOpen className="w-4 h-4 text-sky-400" />
                   Pattern Atlas
                 </span>
-                <span className="font-mono text-xs tabular-nums text-slate-400">16 patterns</span>
+                <span className="font-mono text-xs tabular-nums text-slate-400">
+                  {deckStats.total} patterns
+                </span>
               </button>
             </div>
           </div>

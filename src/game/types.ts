@@ -34,7 +34,8 @@ export type PatternId =
   | 'lbbb'
   | 'wpw'
   | 'hyperkalemia'
-  | 'brugada_type1';
+  | 'brugada_type1'
+  | 'tca_toxicity';
 
 export type GameMode = 'shift' | 'srs' | 'atlas';
 export type GameScreenState = 'title' | 'playing' | 'paused' | 'gameover';
@@ -57,7 +58,8 @@ export type VisualClueKind =
   | 'william_morphology'
   | 'delta_ramp'
   | 'peaked_t_tent'
-  | 'brugada_coved';
+  | 'brugada_coved'
+  | 'tca_avr_terminal_r';
 
 export interface VisualClueSpec {
   kind: VisualClueKind;

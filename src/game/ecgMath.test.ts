@@ -9,8 +9,8 @@ import {
 } from './ecgMath';
 import { EKG_PATTERNS } from '../data/ekgPatterns';
 
-test('all 16 EKG patterns synthesize finite, non-flat waveforms across all 12 leads', () => {
-  assert.equal(EKG_PATTERNS.length, 16);
+test('all 17 EKG patterns synthesize finite, non-flat waveforms across all 12 leads', () => {
+  assert.equal(EKG_PATTERNS.length, 17);
 
   for (const pattern of EKG_PATTERNS) {
     const beats = getPatternBeatEvents(pattern.id, 4.0);
@@ -102,6 +102,18 @@ test('Wellens Type A, de Winter, Pericarditis, Brugada, LBBB, WPW, Hyperkalemia,
   // Hyperkalemia: tall narrow peaked T wave in V3
   const kBeats = getPatternBeatEvents('hyperkalemia', 3.0);
   assert.ok(sampleEcgLead('hyperkalemia', 'V3', kBeats[1].rTime + 0.235, kBeats) >= 0.80, 'Hyperkalemia peaked T missing');
+
+  // Sodium Channel Blocker / TCA Toxicity: sinus tachycardia, tall terminal R' >= 3mm & R/S > 0.7 in aVR, deep slurred S in I, R' in V1
+  const tcaBeats = getPatternBeatEvents('tca_toxicity', 3.0);
+  const tr = tcaBeats[1].rTime;
+  const tcaRr = tcaBeats[2].rTime - tcaBeats[1].rTime;
+  assert.ok(tcaRr < 0.55, `TCA toxicity should show sinus tachycardia (<0.55s RR), got ${tcaRr}`);
+  const avrS = Math.abs(sampleEcgLead('tca_toxicity', 'aVR', tr - 0.010, tcaBeats));
+  const avrTermR = sampleEcgLead('tca_toxicity', 'aVR', tr + 0.056, tcaBeats);
+  assert.ok(avrTermR >= 0.35, `TCA aVR terminal R' expected >= 0.35 mV (>=3.5mm), got ${avrTermR}`);
+  assert.ok(avrTermR / Math.max(0.05, avrS) > 0.7, `TCA aVR R/S ratio expected > 0.7, got ${avrTermR / avrS}`);
+  assert.ok(sampleEcgLead('tca_toxicity', 'I', tr + 0.056, tcaBeats) <= -0.45, 'TCA Lead I deep slurred terminal S missing');
+  assert.ok(sampleEcgLead('tca_toxicity', 'V1', tr + 0.058, tcaBeats) >= 0.40, 'TCA V1 wide terminal R prime missing');
 });
 
 test('AFib RVR produces genuinely irregular R-R intervals while AVNRT is regular', () => {

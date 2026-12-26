@@ -244,7 +244,7 @@ export const SpacedRepetitionView: React.FC<SpacedRepetitionViewProps> = ({
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#051811] font-semibold text-sm transition-colors whitespace-nowrap cursor-pointer"
               >
                 <RotateCw className="w-4 h-4" />
-                Practice Extra Deck (All 16)
+                Practice Extra Deck (All {deckStats.total})
               </button>
               <button
                 type="button"

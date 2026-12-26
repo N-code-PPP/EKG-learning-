@@ -1525,21 +1525,105 @@ export const EKG_PATTERNS: EcgPattern[] = [
       ],
     },
   },
-  // Adding 4 more high-yield clinical patterns to reach 16? Wait: let's check our PatternId union!
-  // We defined 16 PatternIds in types.ts? Let's count:
-  // 1 anterior_stemi, 2 inferior_stemi, 3 wellens_type_a, 4 de_winter, 5 pericarditis,
-  // 6 afib_rvr, 7 aflutter_2_1, 8 avnrt, 9 mono_vt, 10 torsades,
-  // 11 mobitz_1, 12 complete_av_block, 13 lbbb, 14 wpw, 15 hyperkalemia, 16 brugada_type1.
-  //Wait: let's count how many we just wrote above:
-  // 1 anterior_stemi, 2 inferior_stemi, 3 wellens_type_a, 4 de_winter, 5 pericarditis,
-  // 6 afib_rvr, 7 aflutter_2_1, 8 avnrt, 9 mono_vt, 10 torsades,
-  // 11 mobitz_1, 12 complete_av_block, 13 lbbb, 14 wpw, 15 hyperkalemia, 16 brugada_type1.
-  // Wait — let's double check! Yes, ALL 16 are written right above! Let's recount:
-  // Ischemia (5): anterior_stemi, inferior_stemi, wellens_type_a, de_winter, pericarditis
-  // Arrhythmia (5): afib_rvr, aflutter_2_1, avnrt, mono_vt, torsades
-  // Conduction (4): mobitz_1, complete_av_block, lbbb, wpw
-  // Emergency (2): hyperkalemia, brugada_type1
-  // Total = 16 complete, deeply clinical EKG patterns!
+  {
+    id: 'tca_toxicity',
+    name: 'Sodium Channel Blocker / TCA Toxicity',
+    shortName: 'Na+ Blocker / TCA',
+    category: 'emergency',
+    categoryLabel: 'Toxicology & Metabolic',
+    difficulty: 'Resident',
+    heartRateBpm: 122,
+    qrsMs: 145,
+    prMs: 165,
+    qtcMs: 510,
+    focusLeads: ['aVR', 'I', 'V1'],
+    rhythmLead: 'II',
+    visualClue: {
+      kind: 'tca_avr_terminal_r',
+      headline: "Wide QRS (>100 ms) + Tall Terminal R' in aVR (≥3 mm)",
+      memoryHook:
+        'TCA / Na+ blocker = Sinus Tachycardia + Wide QRS (>100 ms) + "R-wave rising in aVR" (≥3 mm or R/S >0.7) + deep slurred S in I/aVL.',
+      targetLeads: ['aVR', 'V1'],
+      reciprocalLeads: ['I', 'aVL'],
+      calloutText:
+        "Terminal rightward conduction delay: aVR R' ≥3 mm (R/S >0.7) + deep slurred terminal S in Lead I + wide QRS 145 ms",
+    },
+    criteria: [
+      'QRS widening >100 ms (≥100 ms predicts seizures; ≥160 ms predicts malignant ventricular arrhythmias)',
+      "Terminal right-axis deviation (120°–270°): tall terminal R' wave in aVR ≥3 mm and/or R/S ratio >0.7",
+      'Deep, broad, slurred terminal S waves in lateral leads I, aVL, V5–V6 (mirroring the rightward aVR vector)',
+      'Anticholinergic sinus tachycardia (>100 bpm) + QTc prolongation (>480 ms) + RBBB/Brugada-like V1 morphology',
+    ],
+    pearl:
+      'Think beyond amitriptyline! This identical sodium-channel blockade EKG occurs with diphenhydramine, cocaine, flecainide, propafenone, bupropion, carbamazepine, and propranolol—and IV Sodium Bicarbonate (1–2 mEq/kg bolus) narrows the QRS by overcoming Na+ channel blockade via both sodium loading and serum alkalinization (target pH 7.45–7.55).',
+    pitfall:
+      'NEVER give Class Ia, Ic, or III antiarrhythmics (procainamide, amiodarone) for presumed VT, and NEVER give physostigmine for TCA anticholinergic delirium—antiarrhythmics worsen Na+ blockade/QT prolongation, and physostigmine precipitates refractory seizures and asystole!',
+    mimicId: 'mono_vt',
+    mimicContrast:
+      "TCA Toxicity is an anticholinergic sinus tachycardia (visible P waves, HR ~110–130) with a hallmark terminal R' ≥3 mm in aVR and deep slurred S in Lead I treated with IV Sodium Bicarbonate; Monomorphic VT has AV dissociation/capture beats and faster rates (~150–200) treated with cardioversion or antiarrhythmics (which are lethal in TCA overdose).",
+    vignette: {
+      patient: '34F · Emergency Department Resuscitation Bay',
+      chiefComplaint: 'Agitated confusion, dry flushed skin, and dilated pupils 2 hours after intentional ingestion',
+      vitals: 'BP 88/54 · HR 122 · Temp 38.1°C · SpO2 98% · GCS 11',
+      context:
+        'Empty bottle of amitriptyline (prescribed for chronic migraine prophylaxis) found at bedside; serum K+ 4.0 mEq/L.',
+    },
+    diagnosisOptions: [
+      {
+        id: 'tca_toxicity',
+        label: 'Sodium Channel Blocker / TCA Toxicity',
+        isCorrect: true,
+        wrongExplanation: '',
+      },
+      {
+        id: 'mono_vt',
+        label: 'Monomorphic Ventricular Tachycardia',
+        isCorrect: false,
+        wrongExplanation:
+          "Why not Monomorphic VT? Look closely at the sinus P waves preceding each wide QRS, rate ~122 bpm, anticholinergic toxidrome (dilated pupils, flushed dry skin, fever), and the classic terminal R' ≥3 mm in aVR + deep S in I. Treating this as VT with amiodarone or procainamide worsens Na+ blockade!",
+      },
+      {
+        id: 'hyperkalemia',
+        label: 'Severe Hyperkalemia',
+        isCorrect: false,
+        wrongExplanation:
+          'Why not Hyperkalemia? Although hyperkalemia widens the QRS, it slows the heart rate with flattened P waves and tall pinched tented T waves—here K+ is 4.0, rate is 122 bpm, and aVR shows a classic tall terminal R wave.',
+      },
+      {
+        id: 'brugada_type1',
+        label: 'Congenital Brugada Syndrome (Type 1)',
+        isCorrect: false,
+        wrongExplanation:
+          'Why not Congenital Brugada? While sodium channel blockers can produce a Brugada-like V1 phenocopy, the severe global QRS widening (145 ms), terminal aVR R wave ≥3 mm, sinus tachycardia, and amitriptyline overdose point directly to acute sodium channel blocker toxicity.',
+      },
+    ],
+    managementQuestion: {
+      prompt: 'BP is 88/54 and QRS is 145 ms. What is the immediate first-line lifesaving antidote?',
+      options: [
+        {
+          id: 'iv_bicarb',
+          label: 'IV Sodium Bicarbonate 1–2 mEq/kg bolus (repeat q3–5 min until QRS narrows, target pH 7.45–7.55)',
+          isCorrect: true,
+          rationale:
+            'High-dose IV NaHCO3 floods extracellular Na+ to competitively displace drug from myocardial sodium channels and alkalinizes serum to increase protein binding of TCAs, rapidly narrowing the QRS and improving hypotension.',
+        },
+        {
+          id: 'amiodarone',
+          label: 'IV Amiodarone 150 mg bolus over 10 minutes for wide-complex tachycardia',
+          isCorrect: false,
+          rationale:
+            'Contraindicated! Amiodarone further prolongs QTc and impairs cardiac conduction, risking refractory Torsades de Pointes and cardiovascular collapse in TCA toxicity.',
+        },
+        {
+          id: 'physostigmine',
+          label: 'IV Physostigmine 1 mg slow push to reverse the anticholinergic delirium',
+          isCorrect: false,
+          rationale:
+            'Classic toxicology trap! Physostigmine is strictly contraindicated in TCA overdose because it precipitates intractable seizures, severe bradycardia, and asystole.',
+        },
+      ],
+    },
+  },
 ];
 
 export const PATTERN_BY_ID: Record<string, EcgPattern> = Object.fromEntries(
